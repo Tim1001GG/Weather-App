@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1 class="title">ROCK PAPER SCISSORS</h1>
+    <p class="header-text">Make your choice!</p>
+
+    <div class="buttons">
+        <button onclick="playerChoiceRock()">🪨</button>
+        <button onclick="playerChoicePaper()">📃</button>
+        <button onclick="playerChoiceScissors()">✂️</button>
+    </div>
+
+    <section class="score">
+        <header class="score__header">SCORE</header>
+        <main class="score__main">
+            <div class="score__player">
+                <p class="player__name">YOU</p>
+                <p class="player__score" id="playerScoreText">0</p>
+            </div>
+            <p class="score__colon">:</p>
+            <div class="score__computer">
+                <p class="computer__name">COMPUTER</p>
+                <p class="computer__score" id="computerScoreText">0</p>
+            </div>
+        </main>
+    </section>
+
+    <section class="choice">
+        <div class="choice__player">
+            <header class="choice__player-header" id="playerChoiceHeader"></header>
+            <p class="choice__player-select" id="playerChoiceText"></p>
+            <p class="choice__player-select-emoji" id="playerChoiceEmoji"></p>
+        </div>
+        <div class="choice__computer">
+            <header class="choice__computer-header" id="computerChoiceHeader"></header>
+            <p class="choice__computer-select" id="computerChoiceText"></p>
+            <p class="choice__computer-select-emoji" id="computerChoiceEmoji"></p>
+        </div>
+    </section>
+
+    <p class="message" id="message"></p>
+
+    <script src="script.js"></script>
+</body>
+</html>
