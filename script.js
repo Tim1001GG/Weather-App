@@ -1,76 +1,100 @@
-const playerScoreText = document.getElementById("playerScoreText");
-const computerScoreText = document.getElementById("computerScoreText");
-const playerChoiceHeader = document.getElementById("playerChoiceHeader");
-const computerChoiceHeader = document.getElementById("computerChoiceHeader");
-const playerChoiceText = document.getElementById("playerChoiceText");
-const computerChoiceText = document.getElementById("computerChoiceText");
-const playerChoiceEmoji = document.getElementById("playerChoiceEmoji");
-const computerChoiceEmoji = document.getElementById("computerChoiceEmoji");
-const message = document.getElementById("message");
+const weatherForm = document.querySelector(".weatherForm");
+const cityInput = document.querySelector(".cityInput");
+const card = document.querySelector(".card");
+const apiKey = "3e95de71147bbd17f23bf027fba2a95f";
 
-const choices = {
-    1: "ROCK",
-    2: "PAPER",
-    3: "SCISSORS",
-    4: "🪨",
-    5: "📃",
-    6: "✂️"
-}
+weatherForm.addEventListener("submit", async event => {
+    event.preventDefault();
 
-let computerChoice;
-let playerChoice = 0;
-let playerScore = 0;
-let computerScore = 0;
+    const city = cityInput.value;
 
-function playerChoiceRock() {
-    playerChoice = 1;
-    updateUI();
-}
-function playerChoicePaper() {
-    playerChoice = 2;
-    updateUI();
-}
-function playerChoiceScissors() {
-    playerChoice = 3;
-    updateUI();
-}
-
-function playerDisplay() {
-    playerChoiceHeader.textContent = "You chose";
-    playerChoiceText.textContent = choices[playerChoice];
-    playerChoiceEmoji.textContent = choices[playerChoice + 3];
-}
-
-function computerDisplay() {
-    computerChoiceHeader.textContent = "Computer chose";
-    computerChoiceText.textContent = choices[computerChoice];
-    computerChoiceEmoji.textContent = choices[computerChoice + 3];
-}
-
-function result() {
-    if(playerChoice === computerChoice) {
-        message.style.color = "lightgray";
-        message.textContent = "TIE";
-    }
-    else if((playerChoice === 1 && computerChoice === 2) ||
-    (playerChoice === 2 && computerChoice === 3) ||
-    (playerChoice === 3 && computerChoice === 1)) {
-        message.style.color = "#ffa6a6";
-        message.textContent = "COMPUTER WON";
-        computerScore++;
-        computerScoreText.textContent = computerScore;
+    if(city) {
+        try {
+            const weatherData = await getWeatherData(city);
+            displayWeatherInfo(weatherData);
+        }
+        catch(error) {
+            console.error(error);
+            displayError(error);
+        }
     }
     else {
-        message.style.color = "lightgreen";
-        message.textContent = "YOU WON";
-        playerScore++;
-        playerScoreText.textContent = playerScore;
+        displayError("Please enter a city");
+    }
+});
+
+async function getWeatherData(city) {
+    const apiUrl = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}`;
+
+    const response = await fetch(apiUrl);
+
+    if(!response.ok) {
+        throw new Error("Could not fetch weather data");
+    }
+
+    return await response.json();
+}
+
+function displayWeatherInfo(data) {
+    const {name: city, 
+        main: {temp, humidity}, 
+        weather: [{description, id}]} = data;
+
+    card.textContent = "";
+    card.style.display = "flex";
+
+    const cityDisplay = document.createElement("h1");
+    const tempDisplay = document.createElement("p");
+    const humidityDisplay = document.createElement("p");
+    const descDisplay = document.createElement("p");
+    const weatherEmoji = document.createElement("p");
+
+    cityDisplay.textContent = city;
+    cityDisplay.classList.add("cityDisplay");
+    card.appendChild(cityDisplay);
+
+    tempDisplay.textContent = `${(temp - 273.15).toFixed(1)}°C`;
+    tempDisplay.classList.add("tempDisplay");
+    card.appendChild(tempDisplay);
+
+    humidityDisplay.textContent = `Humidity: ${humidity}%`;
+    humidityDisplay.classList.add("humidityDisplay");
+    card.appendChild(humidityDisplay);
+
+    descDisplay.textContent = description;
+    descDisplay.classList.add("descDisplay");
+    card.appendChild(descDisplay);
+
+    weatherEmoji.textContent = getWeatherEmoji(id);
+    weatherEmoji.classList.add("weatherEmoji");
+    card.appendChild(weatherEmoji);
+}
+
+function getWeatherEmoji(weatherId) {
+    switch(true) {
+        case (weatherId >= 200 && weatherId < 300):
+            return "⛈️";
+        case (weatherId >= 300 && weatherId < 400):
+            return "🌧️";
+        case (weatherId >= 500 && weatherId < 600):
+            return "🌧️";
+        case (weatherId >= 600 && weatherId < 700):
+            return "🌨️";
+        case (weatherId >= 700 && weatherId < 800):
+            return "🌫️";
+        case (weatherId >= 801 && weatherId < 810):
+            return "☁️";
+        default:
+            return "❓";
     }
 }
 
-function updateUI() {
-    computerChoice = Math.floor(Math.random() * 3) + 1;
-    playerDisplay();
-    computerDisplay();
-    result();
+function displayError(message) {
+    const errorDisplay = document.createElement("p");
+    errorDisplay.textContent = message;
+    errorDisplay.classList.add("errorDisplay");
+
+    card.textContent = "";
+    card.style.display = "flex";
+    card.appendChild(errorDisplay);
 }
